@@ -64,6 +64,8 @@ pipeline {
                             cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel9\\.8'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-9.8.latest.txt || true
                             cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel10\\.0'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-10.0.latest.txt || true
                             cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel10\\.2'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-10.2.latest.txt || true
+                            cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel9\\.9'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-9.9.latest.txt || true
+                            cat images.scnlcicdcloud.all.date.sorted.txt | grep -v ssp | grep 'cicd-rhel10\\.3'  | awk '{print $2" "$1}'|head -n 1 > cicd-rhel-10.3.latest.txt || true
                         '''
 
                     }
@@ -84,7 +86,7 @@ pipeline {
                                 "cicd-rhcos-4.17.latest.txt", "cicd-rhcos-4.18.latest.txt",  "cicd-rhcos-4.19.latest.txt", "cicd-rhcos-9.6.latest.txt", "cicd-rhcos-9.8.latest.txt", "cicd-rhcos-10.1.latest.txt", "cicd-rhcos-10.2.latest.txt",
                                 "cicd-rhel-8.3.latest.txt", "cicd-rhel-8.4.latest.txt", "cicd-rhel-8.5.latest.txt" , 
                                 "cicd-rhel-8.6.latest.txt", "cicd-rhel-9.0.latest.txt", "cicd-rhel-9.2.latest.txt", 
-                                "cicd-rhel-9.3.latest.txt", "cicd-rhel-9.4.latest.txt",  "cicd-rhel-9.5.latest.txt", "cicd-rhel-9.6.latest.txt", "cicd-rhel-9.7.latest.txt", "cicd-rhel-9.8.latest.txt", "cicd-rhel-10.0.latest.txt", "cicd-rhel-10.2.latest.txt")
+                                "cicd-rhel-9.3.latest.txt", "cicd-rhel-9.4.latest.txt",  "cicd-rhel-9.5.latest.txt", "cicd-rhel-9.6.latest.txt", "cicd-rhel-9.7.latest.txt", "cicd-rhel-9.8.latest.txt", "cicd-rhel-10.0.latest.txt", "cicd-rhel-10.2.latest.txt", "cicd-rhel-9.9.latest.txt", "cicd-rhel-10.3.latest.txt")
             cleanWs()
         }
     }
