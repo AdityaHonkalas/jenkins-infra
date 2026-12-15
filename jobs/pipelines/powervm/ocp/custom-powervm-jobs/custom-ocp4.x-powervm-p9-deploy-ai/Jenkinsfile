@@ -13,7 +13,7 @@ pipeline {
         string(defaultValue: '1.25.14', description: 'Enter the Go Language Version', name: 'GoLangVersion')
         choice(description: 'Select the assisted RHCOS version', choices: ['10.2','9.8','9.6','4.23','4.22','4.21','4.20','4.19','4.18','4.17','4.16','4.15','4.14'], name: 'Release')
         string(defaultValue: '4.21', description: 'Enter assisted OCP version', name: 'OcpRelease')
-        choice(description: 'Select the RedHat Release Version', choices: ['10.2','9.8','9.6','9.5','9.4','9.3','9.2','9.1','9.0','8.10'], name: 'RedHatRelease')
+        choice(description: 'Select the RedHat Release Version', choices: ['10.2','9.9', '9.8','9.6','9.5','9.4','9.3','9.2','9.1','9.0','8.10'], name: 'RedHatRelease')
         choice(description: 'Select the AI(Assisted Installer) Install Type', choices: ['assisted', 'agent', 'sno'], name: 'InstallType')
         choice(description: 'Select the Cluster Type (compact, sno) default type is HA', choices: ['ha', 'compact', 'sno'], name: 'clusterType')
         booleanParam(defaultValue: false, name: 'RunE2e', description: 'Select if you want to run e2e tests. E2e runs after cluster Deployed')
@@ -139,8 +139,8 @@ pipeline {
             steps {
                 script {
                     //Allow to pull latest nightly build for ${OCP_VERSION} 
-                    getArtifacts("mirror-openshift-release", "latest-${OCP_VERSION}-build.txt")
-                    getArtifacts("powervm/poll-powervc-images", "cicd-rhcos-${OCP_RELEASE}.latest.txt")
+                    //getArtifacts("mirror-openshift-release", "latest-${OCP_VERSION}-build.txt")
+                    //getArtifacts("powervm/poll-powervc-images", "cicd-rhcos-${OCP_RELEASE}.latest.txt")
                     getArtifacts("powervm/poll-powervc-images", "cicd-rhel-${REDHAT_RELEASE}.latest.txt")
                 }
             }
@@ -170,17 +170,17 @@ pipeline {
                         }
 
                         // Change for RHCOS_IMAGE: Remove the invalid hardcoded RHCOS_IMAGE/ RHCOS_IMAGE_ID with the images from powervc-image-poll job    
-                        //env.RHCOS_IMAGE_NAME = "cicd-empty-image"
-                        //env.RHCOS_IMAGE_ID = "c8a979a0-7707-4d23-b5b6-419b953676d1"
-                        if (fileExists("deploy/artifactory/cicd-rhcos-${OCP_RELEASE}.latest.txt")) {
-                            env.RHCOS_IMAGE = readFile "deploy/artifactory/cicd-rhcos-${OCP_RELEASE}.latest.txt"
-                            env.RHCOS_IMAGE_NAME = env.RHCOS_IMAGE.split()[0].trim()
-                            env.RHCOS_IMAGE_ID = env.RHCOS_IMAGE.split()[1].trim()
-                        }
-                        else {
-                            echo "cicd-rhcos-${OCP_RELEASE}.latest.txt file does not exist. Please check poll-powervc-images job"
-                            throw err
-                        }
+                        env.RHCOS_IMAGE_NAME = "cicd-empty-image"
+                        env.RHCOS_IMAGE_ID = "c8a979a0-7707-4d23-b5b6-419b953676d1"
+                        // if (fileExists("deploy/artifactory/cicd-rhcos-${OCP_RELEASE}.latest.txt")) {
+                        //     env.RHCOS_IMAGE = readFile "deploy/artifactory/cicd-rhcos-${OCP_RELEASE}.latest.txt"
+                        //     env.RHCOS_IMAGE_NAME = env.RHCOS_IMAGE.split()[0].trim()
+                        //     env.RHCOS_IMAGE_ID = env.RHCOS_IMAGE.split()[1].trim()
+                        // }
+                        // else {
+                        //     echo "cicd-rhcos-${OCP_RELEASE}.latest.txt file does not exist. Please check poll-powervc-images job"
+                        //     throw err
+                        // }
 
                         if (fileExists("deploy/artifactory/cicd-rhel-${REDHAT_RELEASE}.latest.txt")) {
                             env.BASTION_IMAGE = readFile "deploy/artifactory/cicd-rhel-${REDHAT_RELEASE}.latest.txt"
