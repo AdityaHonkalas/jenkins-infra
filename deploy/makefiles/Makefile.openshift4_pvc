@@ -2,11 +2,21 @@ OPENSHIFT_POWERVC_GIT_TF_DEPLOY_PROJECT ?= "https://github.com/ocp-power-automat
 OPENSHIFT_POWERVC_GIT_TF_DEPLOY_BRANCH ?= master
 OPENSHIFT_POWERVC_DEPLOY_DIR ?= .deploy-openshift4-powervc/
 OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE ?= .deploy-openshift4-powervc.tfvars
+# Optional subdirectory of the cloned repo that holds the terraform files (e.g. tf-powervc for ocp4-ai-power).
+# When set, the repo is cloned into <DEPLOY_DIR>.repo and <DEPLOY_DIR> becomes a symlink to <DEPLOY_DIR>.repo/<SUBDIR>,
+# so every caller keeps using <DEPLOY_DIR> as the terraform directory (state, outputs, tfvars, logs).
+# Leave empty when the terraform files are at the root of the cloned repo.
+OPENSHIFT_POWERVC_TF_SUBDIR ?=
+OPENSHIFT_POWERVC_DEPLOY_DIR_NOSLASH = $(patsubst %/,%,$(OPENSHIFT_POWERVC_DEPLOY_DIR))
+OPENSHIFT_POWERVC_CLONE_DIR = $(if $(OPENSHIFT_POWERVC_TF_SUBDIR),$(OPENSHIFT_POWERVC_DEPLOY_DIR_NOSLASH).repo,$(OPENSHIFT_POWERVC_DEPLOY_DIR))
 
 .PHONY: deploy\:openshift4\:powervc
 ## Deploy openshift4 on powervc
 deploy\:openshift4\:powervc:
-	@$(GIT) clone -b $(OPENSHIFT_POWERVC_GIT_TF_DEPLOY_BRANCH) $(OPENSHIFT_POWERVC_GIT_TF_DEPLOY_PROJECT) $(OPENSHIFT_POWERVC_DEPLOY_DIR)
+	@$(GIT) clone -b $(OPENSHIFT_POWERVC_GIT_TF_DEPLOY_BRANCH) $(OPENSHIFT_POWERVC_GIT_TF_DEPLOY_PROJECT) $(OPENSHIFT_POWERVC_CLONE_DIR)
+ifneq ($(OPENSHIFT_POWERVC_TF_SUBDIR),)
+	@ln -s $(OPENSHIFT_POWERVC_CLONE_DIR)/$(OPENSHIFT_POWERVC_TF_SUBDIR) $(OPENSHIFT_POWERVC_DEPLOY_DIR_NOSLASH)
+endif
 	@$(shell) cp data/pull-secret.txt $(OPENSHIFT_POWERVC_DEPLOY_DIR)/ && cp id_rsa* $(OPENSHIFT_POWERVC_DEPLOY_DIR)/ &&  cp $(OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE) $(OPENSHIFT_POWERVC_DEPLOY_DIR)/
 	@$(SELF) terraform:init TERRAFORM_DIR=$(OPENSHIFT_POWERVC_DEPLOY_DIR)
 	@$(SELF) terraform:apply TERRAFORM_VARS_FILE=$(OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE) TERRAFORM_DIR=$(OPENSHIFT_POWERVC_DEPLOY_DIR)
@@ -29,6 +39,10 @@ deploy\:openshift4\:powervc\:output: %output:
 .PHONY: deploy\:openshift4\:powervc\:clean
 ## Clean up all openshift4 on powervc deployment resources
 deploy\:openshift4\:powervc\:clean: %clean: %destroy
+ifneq ($(OPENSHIFT_POWERVC_TF_SUBDIR),)
+	@rm -rf $(OPENSHIFT_POWERVC_DEPLOY_DIR_NOSLASH) $(OPENSHIFT_POWERVC_CLONE_DIR)
+else
 ifeq ($(shell test -d $(OPENSHIFT_POWERVC_DEPLOY_DIR) && echo -n yes),yes)
 	@rm -rf $(OPENSHIFT_POWERVC_DEPLOY_DIR)
+endif
 endif

@@ -40,7 +40,7 @@ pipeline {
         //TEMPLATE_FILE = ".${TARGET}-abi.tfvars.template"
         AI_INSTALL_TYPE = "${params.InstallType}"
         AI_CLUSTER_TYPE = "${params.clusterType}"
-        //OPENSHIFT_POWERVC_AI_SUBDIR = "tf-powervc"
+        OPENSHIFT_POWERVC_TF_SUBDIR = "tf-powervc" // terraform files location inside the ocp4-ai-power repo
         POWERVS = false
         SCRIPT_DEPLOYMENT = false
         WAIT_FOR_DEBUG = "1"
@@ -99,9 +99,11 @@ pipeline {
                         env.NUM_OF_WORKERS = "0"
                     }
                     if ( AI_INSTALL_TYPE == "assisted" ){
-                        env.TERRAFORM_VARS_FILE = ".deploy-openshift4-powervc-ai.tfvars"
+                        //env.TERRAFORM_VARS_FILE = ".deploy-openshift4-powervc-ai.tfvars"
+                        env.TARGET="deploy-openshift4-powervc-ai"
                     } else {
-                        env.TERRAFORM_VARS_FILE = ".deploy-openshift4-powervc-abi.tfvars"
+                        //env.TERRAFORM_VARS_FILE = ".deploy-openshift4-powervc-abi.tfvars"
+                        env.TARGET="deploy-openshift4-powervc-abi"
                     }
                     env.KUBECONFIG_PATH="/root/ocp4-workdir-${AI_INSTALL_TYPE}/auth/kubeconfig"
                     env.INSTANCE_NAME = "${AI_INSTALL_TYPE}"

@@ -132,6 +132,78 @@ deploy-openshift4-powervc\:clean:
 	@$(SELF) -s deploy:openshift4:powervc:clean OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE=$(TERRAFORM_VARS_FILE)
 
 
+# ---------------------------------------------------------------
+## ----- openshift4-powervc-ai / openshift4-powervc-abi -----
+## Terraform repo: ocp4-ai-power (terraform files under tf-powervc, see OPENSHIFT_POWERVC_TF_SUBDIR)
+## -ai  = assisted install, -abi = agent based install
+## Both share one sed expression; placeholders absent from a template are simply not replaced.
+# ---------------------------------------------------------------
+
+AI_TFVARS_SED_EXPR = -e "s|__OS_AUTH_URL__|$(OS_AUTH_URL)|g" -e "s|__OS_TENANT_NAME__|$(OS_TENANT_NAME)|g" \
+	-e "s|__OS_USERNAME__|$(OS_USERNAME)|g" -e "s|__OS_PASSWORD__|$(OS_PASSWORD)|g" \
+	-e "s|__OS_NETWORK__|$(OS_NETWORK)|g" -e "s|__NETWORK_TYPE__|$(NETWORK_TYPE)|g" \
+	-e "s|__AVAILABILITY_ZONE__|$(AVAILABILITY_ZONE)|g" -e "s|__INSTANCE_NAME__|$(INSTANCE_NAME)|g" \
+	-e "s|__BASTION_TEMPLATE__|$(BASTION_TEMPLATE)|g" -e "s|__BASTION_IMAGE_ID__|$(BASTION_IMAGE_ID)|g" \
+	-e "s|__BOOTSTRAP_TEMPLATE__|$(BOOTSTRAP_TEMPLATE)|g" -e "s|__RHCOS_IMAGE_ID__|$(RHCOS_IMAGE_ID)|g" \
+	-e "s|__MASTER_TEMPLATE__|$(MASTER_TEMPLATE)|g" -e "s|__NUM_OF_MASTERS__|$(NUM_OF_MASTERS)|g" \
+	-e "s|__WORKER_TEMPLATE__|$(WORKER_TEMPLATE)|g" -e "s|__NUM_OF_WORKERS__|$(NUM_OF_WORKERS)|g" \
+	-e "s|__REDHAT_USERNAME__|$(REDHAT_USERNAME)|g" -e "s|__REDHAT_PASSWORD__|$(REDHAT_PASSWORD)|g" \
+	-e "s|__RHEL_USERNAME__|$(RHEL_USERNAME)|g" \
+	-e "s|__OPENSHIFT_INSTALL_TARBALL__|$(OPENSHIFT_INSTALL_TARBALL)|g" -e "s|__OPENSHIFT_CLIENT_TARBALL__|$(OPENSHIFT_CLIENT_TARBALL)|g" \
+	-e "s|__OPENSHIFT_IMAGE__|$(OPENSHIFT_IMAGE)|g" -e "s|__PULL_SECRET_FILE__|$(PULL_SECRET_FILE)|g" \
+	-e "s|__CLUSTER_DOMAIN__|$(CLUSTER_DOMAIN)|g" -e "s|__CONNECTION_TIME_OUT__|$(CONNECTION_TIME_OUT)|g" \
+	-e "s|__DNS_FORWARDERS__|$(DNS_FORWARDERS)|g" -e "s|__SCG_ID__|$(SCG_ID)|g" \
+	-e "s|__VOLUME_STORAGE_TEMPLATE__|$(VOLUME_STORAGE_TEMPLATE)|g" \
+	-e "s|__AI_INSTALL_TYPE__|$(AI_INSTALL_TYPE)|g" -e "s|__AI_TOKEN__|$(AI_TOKEN)|g" \
+	-e "s|__OCP_RELEASE__|$(OCP_RELEASE)|g" -e "s|__OCP_VERSION__|$(OCP_VERSION)|g"
+
+# ----- openshift4-powervc-ai (assisted install) -----
+
+.PHONY: deploy-openshift4-powervc-ai\:
+## Create assisted-install cluster on powervc tenant
+deploy-openshift4-powervc-ai: %deploy-openshift4-powervc-ai:
+	@$(shell sed $(AI_TFVARS_SED_EXPR) templates/$(TERRAFORM_VARS_FILE).template > $(TERRAFORM_VARS_FILE))
+	@$(SELF) -s deploy:openshift4:powervc OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE=$(TERRAFORM_VARS_FILE)
+
+.PHONY: deploy-openshift4-powervc-ai\:redeploy
+## Re deploy assisted-install cluster on powervc tenant
+deploy-openshift4-powervc-ai\:redeploy:
+	@$(SELF) -s deploy:openshift4:powervc:redeploy OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE=$(TERRAFORM_VARS_FILE)
+
+.PHONY: deploy-openshift4-powervc-ai\:output
+## Print terraform output of assisted-install cluster
+deploy-openshift4-powervc-ai\:output:
+	@$(SELF) -s deploy:openshift4:powervc:output OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) TERRAFORM_OUTPUT_VAR=$(TERRAFORM_OUTPUT_VAR)
+
+.PHONY: deploy-openshift4-powervc-ai\:clean
+## Clean up assisted-install build artifacts
+deploy-openshift4-powervc-ai\:clean:
+	@$(SELF) -s deploy:openshift4:powervc:clean OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE=$(TERRAFORM_VARS_FILE)
+
+# ----- openshift4-powervc-abi (agent based install) -----
+
+.PHONY: deploy-openshift4-powervc-abi\:
+## Create agent-based-install cluster on powervc tenant
+deploy-openshift4-powervc-abi: %deploy-openshift4-powervc-abi:
+	@$(shell sed $(AI_TFVARS_SED_EXPR) templates/$(TERRAFORM_VARS_FILE).template > $(TERRAFORM_VARS_FILE))
+	@$(SELF) -s deploy:openshift4:powervc OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE=$(TERRAFORM_VARS_FILE)
+
+.PHONY: deploy-openshift4-powervc-abi\:redeploy
+## Re deploy agent-based-install cluster on powervc tenant
+deploy-openshift4-powervc-abi\:redeploy:
+	@$(SELF) -s deploy:openshift4:powervc:redeploy OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE=$(TERRAFORM_VARS_FILE)
+
+.PHONY: deploy-openshift4-powervc-abi\:output
+## Print terraform output of agent-based-install cluster
+deploy-openshift4-powervc-abi\:output:
+	@$(SELF) -s deploy:openshift4:powervc:output OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) TERRAFORM_OUTPUT_VAR=$(TERRAFORM_OUTPUT_VAR)
+
+.PHONY: deploy-openshift4-powervc-abi\:clean
+## Clean up agent-based-install build artifacts
+deploy-openshift4-powervc-abi\:clean:
+	@$(SELF) -s deploy:openshift4:powervc:clean OPENSHIFT_POWERVC_DEPLOY_DIR=$(TERRAFORM_DIR) OPENSHIFT_POWERVC_TERRAFORM_VARS_FILE=$(TERRAFORM_VARS_FILE)
+
+
 # ---------------------------------
 ## ----- openshift4-powervs-script -----
 # ---------------------------------
